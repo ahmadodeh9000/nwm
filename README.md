@@ -13,25 +13,25 @@ vivobook
 
 
 ## Install 
-'''sh
+```sh
 git clone https://github.com/ahmadodeh9000/ahmadodeh9000/nwm
 cd nwm
 sudo make install 
-'''
+```
 
 
 ## Customizing NWM
 Edit config.nc then rebuild
-'''sh
+```sh
 make
 sudo make install
-'''
+```
 
 
 ## Uninstall 
-'''sh
+```sh
 sudo make uinstall
-'''
+```
 
 ## Licesnse
 MIT
