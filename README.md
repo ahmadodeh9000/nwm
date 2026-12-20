@@ -34,5 +34,5 @@ sudo make uinstall
 ```
 
 ## Licesnse
-MIT
+[MIT](LICENSE).
 
