@@ -1,5 +1,6 @@
 import "X11/Xlib.h";
 import "X11/keysym.h";
+import "X11/cursorfont.h";
 
 import "stdio.h";
 import "stdlib.h";
@@ -157,7 +158,7 @@ i32 main() {
     XSetErrorHandler(on_err);
 
     set_wm_name(dpy,root,"nwm"); // null window manager :)
-
+    XDefineCursor(dpy,root,XCreateFontCursor(dpy,XC_left_ptr));
 
     // keys
     //XGrabKey(dpy,(i32)XKeysymToKeycode(dpy,XK_Return),MOD,root,True,GrabModeAsync,GrabModeAsync);
