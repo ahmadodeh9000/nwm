@@ -7,7 +7,6 @@ import "signal.h";
 import "unistd.h";
 import "string.h";
 
-import "config.nc";
 
 extern void _exit(i32 code);
 
@@ -101,6 +100,50 @@ void spawn(Display! dpy,u8* cmd) {
     }
 }
 
+
+# actions
+void spawn_cmd(Display! dpy, Window w, u8* cmd) {
+    spawn(dpy,cmd);
+}
+
+void kill_win(Display! dpy, Window w, u8* cmd) {
+    if (dpy != None) {
+        close_window(dpy,w);
+    }
+}
+
+void quit(Display! dpy, Window w, u8* cmd) {
+    XCloseDisplay(dpy);
+    exit(0);
+}
+
+# key bindings
+struct Key {
+    u32 mod;
+    KeySym sym;
+    fn void(Display!, Window, u8*) action;
+    u8* arg;
+}
+
+
+Key keys[64];
+i32 nkeys := 0;
+
+void bind(u32 mod, KeySym sym, fn void(Display!, Window, u8*) action, u8* arg) {
+    if (nkeys >= 64) return;
+
+    keys[nkeys].mod     := mod;
+    keys[nkeys].sym     := sym;
+    keys[nkeys].action  := action;
+    keys[nkeys].arg     := arg;
+
+    nkeys++;
+
+}
+
+# main drivers 
+
+import "config.nc"; // i know u r confused, but this is a nullC compiler "features"..
 i32 main() {
     Display! dpy := XOpenDisplay(0x0) ?? return 1;
     Window root  := DefaultRootWindow(dpy);
@@ -117,8 +160,23 @@ i32 main() {
 
 
     // keys
-    XGrabKey(dpy,(i32)XKeysymToKeycode(dpy,XK_Return),MOD,root,True,GrabModeAsync,GrabModeAsync);
-    XGrabKey(dpy,(i32)XKeysymToKeycode(dpy,XK_q),MOD,root,True,GrabModeAsync,GrabModeAsync);
+    //XGrabKey(dpy,(i32)XKeysymToKeycode(dpy,XK_Return),MOD,root,True,GrabModeAsync,GrabModeAsync);
+    //XGrabKey(dpy,(i32)XKeysymToKeycode(dpy,XK_q),MOD,root,True,GrabModeAsync,GrabModeAsync);
+
+    config_keys();
+    for (i32 i := 0; i < nkeys; i++) {
+        XGrabKey(
+            dpy,
+            (i32)XKeysymToKeycode(dpy,keys[i].sym),
+            keys[i].mod,
+            root,
+            True,
+            GrabModeAsync,
+            GrabModeAsync
+        );
+    }
+
+
 
     XGrabButton(dpy,1,MOD,root,True,ButtonPressMask | ButtonReleaseMask | PointerMotionMask,GrabModeAsync,GrabModeAsync,None,None);
     XGrabButton(dpy,3,MOD,root,True,ButtonPressMask | ButtonReleaseMask | PointerMotionMask,GrabModeAsync,GrabModeAsync,None,None);
@@ -158,18 +216,17 @@ i32 main() {
 
         if (ev.type == KeyPress) {
             KeySym k := XLookupKeysym(&ev.xkey,0);
+            u32 mods  := ev.xkey.state & (ShiftMask | ControlMask | Mod1Mask | Mod4Mask);
 
-            if (k == XK_Return) {
-                spawn(dpy,TERMINAL);
-            }
-
-            if (k == XK_q && ev.xkey.subwindow != None) {
-                close_window(dpy,ev.xkey.subwindow);
+            for (i32 i := 0; i < nkeys; i++) {
+                if (k == keys[i].sym && mods == keys[i].mod)
+                    keys[i].action(dpy,ev.xkey.subwindow,keys[i].arg);
             }
         }
 
         if (ev.type == ButtonPress && ev.xbutton.subwindow != None) {
             XGetWindowAttributes(dpy,ev.xbutton.subwindow,&attr);
+            XRaiseWindow(dpy,ev.xbutton.subwindow);
             start := ev.xbutton;
         }
 
@@ -193,4 +250,7 @@ i32 main() {
             start.subwindow := None;
         }
     }
+
+    return 0;
+
 }
