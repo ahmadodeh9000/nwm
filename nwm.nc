@@ -37,6 +37,19 @@ i32 on_err(Display! d, XErrorEvent* e) {
     return 0;
 }
 
+void set_bg(Display! dpy , Window root, u8* color) {
+    XColor c;
+    XColor exact;
+
+    if (XAllocNamedColor(dpy,DefaultColormap(dpy,DefaultScreen(dpy)),color,&c,&exact) == 0 ) {
+        fprintf(stderr, "NWM ERR: bad color %s\n",color);
+        return;
+    }
+
+    XSetWindowBackground(dpy,root,c.pixel);
+    XClearWindow(dpy,root);
+}
+
 void focus(Display! dpy, Window w) {
     XSetInputFocus(dpy,w,RevertToPointerRoot,CurrentTime);
 }
@@ -159,6 +172,7 @@ i32 main() {
 
     set_wm_name(dpy,root,"nwm"); // null window manager :)
     XDefineCursor(dpy,root,XCreateFontCursor(dpy,XC_left_ptr));
+    set_bg(dpy,root,BG_COLOR);
 
     // keys
     //XGrabKey(dpy,(i32)XKeysymToKeycode(dpy,XK_Return),MOD,root,True,GrabModeAsync,GrabModeAsync);
