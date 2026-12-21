@@ -3,7 +3,7 @@
 //
 
 const u32 MOD := Mod1Mask;      // alt key
-u8* TERMINAL  := "xterm";       // terminal (the defualt is xterm)
+u8* TERMINAL  := "xterm";       // terminal (the default is xterm)
 u8* LAUNCHER  := "dmenu_run";   // app launcher (the default is dmenu)
 u8* BG_COLOR  := "#545456";
 

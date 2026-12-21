@@ -65,10 +65,12 @@ void close_window(Display! dpy, Window w) {
                 polite := true;
             }
         }
+        XFree(protos);
     }
 
     if (!polite) {
         XKillClient(dpy,w);
+        return;
     }
 
 
@@ -94,7 +96,7 @@ void set_wm_name(Display! dpy, Window root,u8* name) {
 
     Atom net_check  := XInternAtom(dpy,"_NET_SUPPORTING_WM_CHECK",False);
     Atom net_name   := XInternAtom(dpy,"_NET_WM_NAME",False);
-    Atom utf8       := XInternAtom(dpy,"UTF*_STRING",False);
+    Atom utf8       := XInternAtom(dpy,"UTF8_STRING",False);
     Atom win_type   := XInternAtom(dpy,"WINDOW",False);
 
     XChangeProperty(dpy,root,net_check,win_type,32,PropModeReplace,(u8*)& check,1);
@@ -121,9 +123,8 @@ void spawn_cmd(Display! dpy, Window w, u8* cmd) {
 }
 
 void kill_win(Display! dpy, Window w, u8* cmd) {
-    if (dpy != None) {
-        close_window(dpy,w);
-    }
+    if (w == None) return;
+    close_window(dpy,w);
 }
 
 void quit(Display! dpy, Window w, u8* cmd) {

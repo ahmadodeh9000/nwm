@@ -14,7 +14,7 @@ vivobook
 
 ## Install 
 ```sh
-git clone https://github.com/ahmadodeh9000/ahmadodeh9000/nwm
+git clone https://github.com/ahmadodeh9000/nwm
 cd nwm
 sudo make install 
 ```
@@ -30,9 +30,9 @@ sudo make install
 
 ## Uninstall 
 ```sh
-sudo make uinstall
+sudo make uninstall
 ```
 
-## Licesnse
+## License
 [MIT](LICENSE).
 
